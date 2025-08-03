@@ -1,0 +1,280 @@
+{% extends "first_aid/base.html" %}
+
+{% block title %}Emergency Assessment - {{ student.student_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Emergency Form -->
+    <div class="col-md-8">
+        <div class="card emergency-card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-injured me-2"></i>Emergency Assessment - {{ student.student_name }}
+                </h4>
+                <p class="mb-0 small">Age: {{ student.age }} years old | Immediate AI-powered first aid guidance</p>
+            </div>
+            <div class="card-body">
+                <form id="emergencyForm">
+                    <input type="hidden" id="studentId" value="{{ request.view_args.student_id }}">
+                    
+                    <!-- Emergency Type -->
+                    <div class="mb-4">
+                        <label for="emergencyType" class="form-label">
+                            <strong><i class="fas fa-exclamation-circle me-2"></i>Type of Emergency:</strong>
+                        </label>
+                        <select class="form-select" id="emergencyType" required>
+                            <option value="">Select emergency type...</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Symptoms -->
+                    <div class="mb-4">
+                        <label for="symptoms" class="form-label">
+                            <strong><i class="fas fa-stethoscope me-2"></i>Describe the symptoms:</strong>
+                        </label>
+                        <textarea class="form-control" id="symptoms" rows="4" 
+                                placeholder="Describe what you observe: breathing, consciousness, pain, visible injuries, etc." required></textarea>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="mb-4">
+                        <label for="additionalInfo" class="form-label">
+                            <strong><i class="fas fa-info-circle me-2"></i>Additional Information:</strong>
+                        </label>
+                        <textarea class="form-control" id="additionalInfo" rows="3" 
+                                placeholder="Any other relevant details about the situation..."></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="text-center">
+                        <button type="button" class="btn btn-emergency btn-lg me-3" id="getAdviceBtn">
+                            <i class="fas fa-first-aid me-2"></i>Get First Aid Instructions
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#emergencyContactsModal">
+                            <i class="fas fa-phone me-2"></i>Emergency Contacts
+                        </button>
+                    </div>
+
+                    <!-- Loading Spinner -->
+                    <div class="text-center mt-3 loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-danger" role="status">
+                            <span class="visually-hidden">Getting first aid instructions...</span>
+                        </div>
+                        <p class="mt-2">Getting personalized first aid instructions...</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" style="display: none;">
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-first-aid me-2"></i>First Aid Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <div id="adviceContent"></div>
+                </div>
+            </div>
+
+            <!-- Videos Section -->
+            <div class="card mt-4" id="videosSection" style="display: none;">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-video me-2"></i>Helpful Videos</h5>
+                </div>
+                <div class="card-body">
+                    <div id="videosContent" class="row"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Medical Information -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>{{ student.student_name }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Age:</strong> {{ student.age }} years old</p>
+                
+                {% if student.allergies %}
+                <div class="medical-info">
+                    <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Allergies:</h6>
+                    <ul class="mb-0">
+                        {% for allergy in student.allergies %}
+                        <li>{{ allergy }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if student.medications %}
+                <div class="medical-info">
+                    <h6><i class="fas fa-pills text-info me-2"></i>Current Medications:</h6>
+                    <ul class="mb-0">
+                        {% for medication in student.medications %}
+                        <li>{{ medication }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if student.medical_conditions %}
+                <div class="medical-info">
+                    <h6><i class="fas fa-notes-medical text-primary me-2"></i>Medical Conditions:</h6>
+                    <ul class="mb-0">
+                        {% for condition in student.medical_conditions %}
+                        <li>{{ condition }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        {% if student.emergency_contacts %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-phone me-2"></i>Emergency Contacts</h5>
+            </div>
+            <div class="card-body">
+                {% for contact in student.emergency_contacts %}
+                <div class="emergency-contact">
+                    <h6>{{ contact.name }}</h6>
+                    <small class="text-muted">{{ contact.relationship }}</small>
+                    <br>
+                    <a href="tel:{{ contact.phone }}" class="btn btn-sm btn-outline-danger mt-1">
+                        <i class="fas fa-phone me-1"></i>{{ contact.phone }}
+                    </a>
+                    {% if contact.medical_authority %}
+                    <span class="badge bg-info ms-2">Medical Authority</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="tel:911" class="btn btn-danger">
+                        <i class="fas fa-phone me-2"></i>Call 911
+                    </a>
+                    <a href="tel:1-800-222-1222" class="btn btn-warning">
+                        <i class="fas fa-skull-crossbones me-2"></i>Poison Control
+                    </a>
+                    <button class="btn btn-info" onclick="window.location.reload()">
+                        <i class="fas fa-redo me-2"></i>Start Over
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('emergencyForm');
+    const getAdviceBtn = document.getElementById('getAdviceBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const resultsSection = document.getElementById('resultsSection');
+
+    getAdviceBtn.addEventListener('click', async function() {
+        const emergencyType = document.getElementById('emergencyType').value;
+        const symptoms = document.getElementById('symptoms').value;
+        const additionalInfo = document.getElementById('additionalInfo').value;
+        const studentId = {{ request.view_args.student_id }};
+
+        if (!emergencyType || !symptoms) {
+            alert('Please fill in the emergency type and symptoms.');
+            return;
+        }
+
+        // Show loading
+        loadingSpinner.style.display = 'block';
+        getAdviceBtn.disabled = true;
+
+        try {
+            const response = await fetch('/first-aid/get-advice', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: studentId,
+                    emergency_type: emergencyType,
+                    symptoms: symptoms,
+                    additional_info: additionalInfo
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                displayResults(data);
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (error) {
+            alert('Error getting advice: ' + error.message);
+        } finally {
+            loadingSpinner.style.display = 'none';
+            getAdviceBtn.disabled = false;
+        }
+    });
+
+    function displayResults(data) {
+        // Display advice
+        const adviceContent = document.getElementById('adviceContent');
+        adviceContent.innerHTML = `
+            <div class="alert alert-info">
+                <strong>Medical Context Considered:</strong>
+                ${data.medical_context.allergies.length > 0 ? 'Allergies: ' + data.medical_context.allergies.join(', ') + '. ' : ''}
+                ${data.medical_context.conditions.length > 0 ? 'Conditions: ' + data.medical_context.conditions.join(', ') + '. ' : ''}
+            </div>
+            <div class="advice-text">${data.advice.replace(/\n/g, '<br>')}</div>
+        `;
+
+        // Display videos if available
+        if (data.videos && data.videos.length > 0) {
+            const videosContent = document.getElementById('videosContent');
+            videosContent.innerHTML = '';
+            
+            data.videos.forEach(video => {
+                const videoCard = `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">${video.title}</h6>
+                                <p class="card-text small">${video.description}</p>
+                                <a href="${video.url}" target="_blank" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-play me-1"></i>Watch Video
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                videosContent.innerHTML += videoCard;
+            });
+            
+            document.getElementById('videosSection').style.display = 'block';
+        }
+
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+});
+</script>
+{% endblock %}

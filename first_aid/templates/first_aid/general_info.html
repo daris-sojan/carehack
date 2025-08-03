@@ -1,0 +1,165 @@
+{% extends "first_aid/base.html" %}
+
+{% block title %}First Aid Assistant - CareHack{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Information Panel -->
+    <div class="col-md-8">
+        <div class="card emergency-card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Emergency First Aid Assistant</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong><i class="fas fa-info-circle me-2"></i>Important:</strong>
+                    If this is a life-threatening emergency, call 911 immediately. This tool provides guidance but does not replace professional medical care.
+                </div>
+
+                <h5><i class="fas fa-lightbulb me-2"></i>How to Use Emergency First Aid</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="step mb-3">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger rounded-circle me-3">1</span>
+                                <span>Go to your dashboard</span>
+                            </div>
+                        </div>
+                        <div class="step mb-3">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger rounded-circle me-3">2</span>
+                                <span>Find the student who needs help</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="step mb-3">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger rounded-circle me-3">3</span>
+                                <span>Click "🚨 Emergency First Aid" button</span>
+                            </div>
+                        </div>
+                        <div class="step mb-3">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger rounded-circle me-3">4</span>
+                                <span>Get personalized first aid instructions</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('dashboard') if get_user_type() == 'parent' else url_for('teacher_dashboard') if get_user_type() == 'teacher' else url_for('doctor_dashboard') }}" 
+                       class="btn btn-emergency btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-book-medical fa-3x text-primary mb-3"></i>
+                        <h5>Quick Reference</h5>
+                        <p class="text-muted">Common emergency procedures and guidelines</p>
+                        <a href="{{ url_for('first_aid.quick_reference') }}" class="btn btn-outline-primary">
+                            View Guide
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone fa-3x text-danger mb-3"></i>
+                        <h5>Emergency Contacts</h5>
+                        <p class="text-muted">Important phone numbers for emergencies</p>
+                        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#emergencyContactsModal">
+                            View Contacts
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Safety Features</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Considers medical history & allergies
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Age-appropriate instructions
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        AI-powered personalized advice
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Video demonstrations included
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Emergency contact integration
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>When to Call 911</h5>
+            </div>
+            <div class="card-body">
+                <ul class="small">
+                    <li>Person is unconscious</li>
+                    <li>Severe difficulty breathing</li>
+                    <li>Chest pain</li>
+                    <li>Severe bleeding</li>
+                    <li>Signs of stroke</li>
+                    <li>Severe allergic reaction</li>
+                    <li>Poisoning</li>
+                    <li>Any life-threatening emergency</li>
+                </ul>
+                <div class="text-center mt-3">
+                    <a href="tel:911" class="btn btn-danger btn-sm">
+                        <i class="fas fa-phone me-1"></i>Call 911
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Who Can Use</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <i class="fas fa-user-friends text-primary me-2"></i>
+                    <strong>Parents:</strong> For your children
+                </div>
+                <div class="mb-2">
+                    <i class="fas fa-chalkboard-teacher text-success me-2"></i>
+                    <strong>Teachers:</strong> For your students
+                </div>
+                <div>
+                    <i class="fas fa-user-md text-info me-2"></i>
+                    <strong>Doctors:</strong> For your patients
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

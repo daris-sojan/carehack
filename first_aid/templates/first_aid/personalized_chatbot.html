@@ -1,0 +1,331 @@
+{% extends "first_aid/base.html" %}
+
+{% block title %}Personalized Emergency Aid - {{ student.student_name }} - CareHack{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card emergency-card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-md me-2"></i>Personalized Emergency Assistant
+                </h4>
+                <p class="mb-0 small">
+                    <strong>{{ student.student_name }}</strong> ({{ student.age }} years old) - 
+                    AI guidance based on medical history
+                </p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning mb-4">
+                    <strong><i class="fas fa-exclamation-triangle me-2"></i>EMERGENCY WARNING:</strong>
+                    If this is a life-threatening emergency, call 911 immediately! This assistant provides personalized guidance based on {{ student.student_name }}'s medical history.
+                </div>
+
+                <div id="chatBox" class="chat-box mb-4">
+                    <div class="message bot-message">
+                        <strong><i class="fas fa-user-md me-1"></i>Medical Assistant:</strong> 
+                        Hello! I'm {{ student.student_name }}'s personalized emergency assistant. I have access to their medical history and will provide tailored first aid guidance.
+                        
+                        {% if student.allergies or student.medications or student.medical_conditions %}
+                        <div class="mt-3 p-3" style="background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
+                            <strong><i class="fas fa-clipboard-list me-1"></i>Medical Profile:</strong>
+                            {% if student.allergies %}
+                            <br><strong>⚠️ Allergies:</strong> {{ student.allergies|join(', ') }}
+                            {% endif %}
+                            {% if student.medications %}
+                            <br><strong>💊 Medications:</strong> {{ student.medications|join(', ') }}
+                            {% endif %}
+                            {% if student.medical_conditions %}
+                            <br><strong>🏥 Conditions:</strong> {{ student.medical_conditions|join(', ') }}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <br><br>
+                        <em>Describe the emergency and I'll provide personalized guidance:</em>
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="userInput" class="form-control" 
+                           placeholder="Describe what happened to {{ student.student_name }}..." 
+                           onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()" id="sendBtn" class="btn btn-danger ms-2">
+                        <i class="fas fa-paper-plane me-1"></i>Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical Info Panel -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>{{ student.student_name }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Age:</strong> {{ student.age }} years old</p>
+                
+                {% if student.allergies %}
+                <div class="alert alert-warning p-2 mb-2">
+                    <strong><i class="fas fa-exclamation-triangle me-1"></i>Allergies:</strong><br>
+                    {% for allergy in student.allergies %}
+                    <span class="badge bg-warning text-dark me-1">{{ allergy }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if student.medications %}
+                <div class="alert alert-info p-2 mb-2">
+                    <strong><i class="fas fa-pills me-1"></i>Medications:</strong><br>
+                    {% for medication in student.medications %}
+                    <span class="badge bg-info me-1">{{ medication }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if student.medical_conditions %}
+                <div class="alert alert-secondary p-2 mb-2">
+                    <strong><i class="fas fa-notes-medical me-1"></i>Conditions:</strong><br>
+                    {% for condition in student.medical_conditions %}
+                    <span class="badge bg-secondary me-1">{{ condition }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if student.emergency_contacts %}
+                <div class="mt-3">
+                    <strong><i class="fas fa-phone me-1"></i>Emergency Contacts:</strong>
+                    {% for contact in student.emergency_contacts %}
+                    <div class="small mt-1">
+                        <strong>{{ contact.name }}</strong> ({{ contact.relationship }})<br>
+                        <a href="tel:{{ contact.phone }}" class="text-danger">{{ contact.phone }}</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-phone me-2"></i>Emergency</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="mb-3">For life-threatening emergencies</p>
+                <a href="tel:911" class="btn btn-danger btn-lg w-100">
+                    <i class="fas fa-phone me-2"></i>Call 911
+                </a>
+            </div>
+        </div>
+
+        {% if student.allergies %}
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Allergy Alert</h5>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2"><strong>{{ student.student_name }} is allergic to:</strong></p>
+                {% for allergy in student.allergies %}
+                <span class="badge bg-warning text-dark me-1 mb-1">{{ allergy }}</span>
+                {% endfor %}
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="fas fa-syringe me-1"></i>
+                        Look for EpiPen or emergency medications if allergic reaction occurs
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .chat-box {
+        height: 400px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        overflow-y: auto;
+        background-color: #fafafa;
+    }
+    
+    .message {
+        margin-bottom: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        word-wrap: break-word;
+    }
+    
+    .user-message {
+        background-color: #e3f2fd;
+        text-align: right;
+        margin-left: 20%;
+    }
+    
+    .bot-message {
+        background-color: #fff3e0;
+        margin-right: 20%;
+    }
+    
+    .input-container {
+        display: flex;
+        align-items: center;
+    }
+    
+    .loading {
+        color: #666;
+        font-style: italic;
+    }
+    
+    .emergency-card {
+        box-shadow: 0 4px 15px rgba(211, 47, 47, 0.2);
+    }
+    
+    .chat-box::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .chat-box::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    .chat-box::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+    
+    .chat-box::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const studentId = {{ request.view_args.student_id if request.view_args else 1 }};
+const studentName = {{ student.student_name | tojson }};
+
+function addMessage(message, isUser = false) {
+    const chatBox = document.getElementById('chatBox');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+    
+    const icon = isUser ? '<i class="fas fa-user me-1"></i>' : '<i class="fas fa-user-md me-1"></i>';
+    const sender = isUser ? 'You' : 'Medical Assistant';
+    
+    messageDiv.innerHTML = `<strong>${icon}${sender}:</strong> ${message}`;
+    chatBox.appendChild(messageDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function sendMessage() {
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    addMessage(message, true);
+    
+    // Clear input and disable button
+    input.value = '';
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Analyzing...';
+    
+    // Add loading message
+    addMessage(`<span class="loading"><i class="fas fa-brain me-1"></i>Analyzing emergency for ${studentName} based on medical history...</span>`);
+    
+    // Send to personalized endpoint
+    fetch('{{ url_for("first_aid.get_personalized_advice") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            emergency: message,
+            student_id: studentId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Remove loading message
+        const chatBox = document.getElementById('chatBox');
+        chatBox.removeChild(chatBox.lastChild);
+        
+        if (data.success) {
+            addMessage(data.advice);
+        } else {
+            addMessage(`⚠️ Sorry, I encountered an error getting personalized guidance for ${studentName}. Please call emergency services if this is urgent.`);
+        }
+    })
+    .catch(error => {
+        // Remove loading message
+        const chatBox = document.getElementById('chatBox');
+        chatBox.removeChild(chatBox.lastChild);
+        addMessage(`⚠️ Sorry, I encountered an error. Please call emergency services if this is urgent.`);
+        console.error('Error:', error);
+    })
+    .finally(() => {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Send';
+        input.focus();
+    });
+}
+
+// Add personalized quick actions
+function addQuickActions() {
+    const chatBox = document.getElementById('chatBox');
+    const quickActionsDiv = document.createElement('div');
+    quickActionsDiv.className = 'message bot-message';
+    
+    let allergyButtons = '';
+    {% if student.allergies %}
+    allergyButtons = `
+        <button class="btn btn-sm btn-outline-warning me-2 mb-1" onclick="quickMessage('${studentName} is having an allergic reaction')">
+            <i class="fas fa-exclamation-triangle me-1"></i>Allergic Reaction
+        </button>`;
+    {% endif %}
+    
+    quickActionsDiv.innerHTML = `
+        <strong><i class="fas fa-lightning me-1"></i>Quick Actions for ${studentName}:</strong><br>
+        <div class="mt-2">
+            ${allergyButtons}
+            <button class="btn btn-sm btn-outline-danger me-2 mb-1" onclick="quickMessage('${studentName} is choking')">
+                <i class="fas fa-hand-paper me-1"></i>Choking
+            </button>
+            <button class="btn btn-sm btn-outline-danger me-2 mb-1" onclick="quickMessage('${studentName} is bleeding')">
+                <i class="fas fa-tint me-1"></i>Bleeding
+            </button>
+            <button class="btn btn-sm btn-outline-danger me-2 mb-1" onclick="quickMessage('${studentName} got burned')">
+                <i class="fas fa-fire me-1"></i>Burns
+            </button>
+            <button class="btn btn-sm btn-outline-danger me-2 mb-1" onclick="quickMessage('${studentName} fell and is hurt')">
+                <i class="fas fa-user-injured me-1"></i>Fall/Injury
+            </button>
+        </div>
+    `;
+    chatBox.appendChild(quickActionsDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function quickMessage(message) {
+    document.getElementById('userInput').value = message;
+    sendMessage();
+}
+
+// Focus on input when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('userInput').focus();
+});
+
+// Add quick actions after page loads
+setTimeout(addQuickActions, 1000);
+</script>
+{% endblock %}

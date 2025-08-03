@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}CareHack - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1>Welcome to CareHack</h1>
+        <p class="lead">Connecting parents with the best teachers and pediatricians for their children's care and education.</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-user-graduate fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">Find Teachers</h5>
+                                <p class="card-text">Connect with qualified teachers from top schools in your area.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-user-md fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title">Find Doctors</h5>
+                                <p class="card-text">Access to experienced pediatricians with verified ratings and reviews.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-5">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-user-plus me-2"></i>Get Started
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+            {% else %}
+                {% if get_user_type() == 'parent' %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                {% elif get_user_type() == 'teacher' %}
+                    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard
+                    </a>
+                {% elif get_user_type() == 'doctor' %}
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-md me-2"></i>Doctor Dashboard
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-3"></i>
+                    <h5>Secure & Private</h5>
+                    <p>Your family's information is protected with industry-standard security measures.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-warning mb-3"></i>
+                    <h5>Verified Professionals</h5>
+                    <p>All teachers and doctors are verified and rated by our community.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-info mb-3"></i>
+                    <h5>24/7 Access</h5>
+                    <p>Access your children's information and manage appointments anytime, anywhere.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

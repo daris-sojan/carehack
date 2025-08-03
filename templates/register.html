@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}CareHack - Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Create Account</h3>
+                    <p class="text-muted">Join CareHack and connect with teachers and doctors</p>
+                </div>
+                
+                <form method="POST">
+                    <h5 class="mb-3"><i class="fas fa-user me-2"></i>Parent Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <h5 class="mb-3"><i class="fas fa-child me-2"></i>Child Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="child_name" class="form-label">Child's Name</label>
+                            <input type="text" class="form-control" id="child_name" name="child_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="child_age" class="form-label">Child's Age</label>
+                            <input type="number" class="form-control" id="child_age" name="child_age" min="1" max="18" required>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3"><i class="fas fa-user-graduate me-2"></i>Select Teacher</h5>
+                    <div class="mb-3">
+                        <label for="teacher_id" class="form-label">Choose a Teacher</label>
+                        <select class="form-select" id="teacher_id" name="teacher_id" required>
+                            <option value="">Select a teacher...</option>
+                            {% for teacher in teachers %}
+                                <option value="{{ teacher.id }}">
+                                    {{ teacher.name }} - {{ teacher.subject }} ({{ teacher.school.name }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <h5 class="mb-3"><i class="fas fa-user-md me-2"></i>Select Doctor</h5>
+                    <div class="mb-4">
+                        <label for="doctor_id" class="form-label">Choose a Pediatrician</label>
+                        <select class="form-select" id="doctor_id" name="doctor_id" required>
+                            <option value="">Select a doctor...</option>
+                            {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">
+                                    {{ doctor.name }} - {{ doctor.specialization }} (⭐ {{ doctor.rating }}/5.0, {{ doctor.experience_years }} years)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-decoration-none">Sign in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add some interactivity to the form
+document.addEventListener('DOMContentLoaded', function() {
+    const teacherSelect = document.getElementById('teacher_id');
+    const doctorSelect = document.getElementById('doctor_id');
+    
+    // Add some styling to the options
+    teacherSelect.addEventListener('change', function() {
+        if (this.value) {
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+        }
+    });
+    
+    doctorSelect.addEventListener('change', function() {
+        if (this.value) {
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+        }
+    });
+});
+</script>
+{% endblock %} 

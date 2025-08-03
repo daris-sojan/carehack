@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vaccination Notification</title>
+</head>
+<body>
+    <h2>Vaccination Notification for {{ student.name }}</h2>
+    <p>
+        This is a reminder that {{ student.name }} has a vaccination coming up:
+    </p>
+    <ul>
+        <li>Vaccine: {{ vaccination.vaccine_name }}</li>
+        <li>Due Date: {{ vaccination.next_due_date.strftime('%B %d, %Y') }}</li>
+        {% if vaccination.notes %}
+        <li>Notes: {{ vaccination.notes }}</li>
+        {% endif %}
+    </ul>
+    <p>
+        Please contact your healthcare provider to schedule this vaccination.
+    </p>
+</body>
+</html>

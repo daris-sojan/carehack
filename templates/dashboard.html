@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}CareHack - Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+            <div>
+                <span class="text-muted">Welcome, {{ current_user.username }}!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if children %}
+    <div class="row">
+        {% for child in children %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <i class="fas fa-child fa-3x text-primary mb-2"></i>
+                            <h5 class="card-title">{{ child.name }}</h5>
+                            <span class="badge bg-info">{{ child.age }} years old</span>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <h6><i class="fas fa-user-graduate me-2 text-success"></i>Teacher</h6>
+                                <div class="card bg-light">
+                                    <div class="card-body p-3">
+                                        <strong>{{ child.teacher.name }}</strong><br>
+                                        <small class="text-muted">
+                                            {{ child.teacher.subject }} at {{ child.teacher.school.name }}
+                                        </small><br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-envelope me-1"></i>{{ child.teacher.email }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <h6><i class="fas fa-user-md me-2 text-danger"></i>Doctor</h6>
+                                                                        <div class="card bg-light">
+                                            <div class="card-body p-3">
+                                                <strong>{{ child.doctor.name }}</strong><br>
+                                                <small class="text-muted">
+                                                    {{ child.doctor.specialization }}
+                                                </small><br>
+                                                <small class="text-warning">
+                                                    <i class="fas fa-star me-1"></i>{{ child.doctor.rating }}/5.0
+                                                </small>
+                                                <span class="badge bg-secondary ms-2">{{ child.doctor.experience_years }} years</span><br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-envelope me-1"></i>{{ child.doctor.email }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-3">
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <a href="{{ url_for('health_records', student_id=child.id) }}" class="btn btn-sm btn-outline-primary w-100">
+                                                        <i class="fas fa-heartbeat me-1"></i>Health Records
+                                                    </a>
+                                                </div>
+                                                <div class="col-6">
+                                                    <a href="{{ url_for('growth_chart', student_id=child.id) }}" class="btn btn-sm btn-outline-success w-100">
+                                                        <i class="fas fa-chart-line me-1"></i>Growth Chart
+                                                    </a>
+                                                </div>
+                                                <div class="col-6">
+                                                    <a href="{{ url_for('emergency_contacts', student_id=child.id) }}" class="btn btn-sm btn-outline-warning w-100">
+                                                        <i class="fas fa-phone me-1"></i>Emergency Contacts
+                                                    </a>
+                                                </div>
+                                                <div class="col-6">
+                                                    <a href="{{ url_for('vaccinations', student_id=child.id) }}" class="btn btn-sm btn-outline-info w-100">
+                                                        <i class="fas fa-syringe me-1"></i>Vaccinations
+                                                    </a>
+                                                </div>
+                                                <div class="col-12 mt-2">
+                                                    <a href="{{ url_for('first_aid.personalized_assistant', student_id=child.id) }}" class="btn btn-sm btn-danger w-100">
+                                                        <i class="fas fa-user-md me-1"></i>🩺 Personalized Emergency Aid
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-child fa-4x text-muted mb-3"></i>
+                    <h4>No Children Registered</h4>
+                    <p class="text-muted">You haven't registered any children yet.</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add Child
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                        <h6>Schedule Appointments</h6>
+                        <p class="text-muted small">Book appointments with your child's doctor</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                        <h6>Contact Teachers</h6>
+                        <p class="text-muted small">Get in touch with your child's teachers</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-file-medical fa-2x text-info mb-2"></i>
+                        <h6>View Records</h6>
+                        <p class="text-muted small">Access your child's medical and academic records</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

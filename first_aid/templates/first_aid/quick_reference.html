@@ -1,0 +1,159 @@
+{% extends "first_aid/base.html" %}
+
+{% block title %}Quick Reference Guide - First Aid{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-book-medical me-2"></i>Quick Reference Guide</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for category in categories %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    {% if category == "Allergic Reactions" %}
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                    {% elif category == "Breathing Problems" %}
+                                        <i class="fas fa-lungs text-info me-2"></i>
+                                    {% elif category == "Cuts and Wounds" %}
+                                        <i class="fas fa-band-aid text-danger me-2"></i>
+                                    {% elif category == "Burns" %}
+                                        <i class="fas fa-fire text-orange me-2"></i>
+                                    {% elif category == "Choking" %}
+                                        <i class="fas fa-hand-paper text-danger me-2"></i>
+                                    {% elif category == "Fever" %}
+                                        <i class="fas fa-thermometer-half text-warning me-2"></i>
+                                    {% elif category == "Seizures" %}
+                                        <i class="fas fa-brain text-purple me-2"></i>
+                                    {% elif category == "Heart Problems" %}
+                                        <i class="fas fa-heartbeat text-danger me-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-first-aid text-primary me-2"></i>
+                                    {% endif %}
+                                    {{ category }}
+                                </h5>
+                                <div class="quick-steps">
+                                    {% if category == "Allergic Reactions" %}
+                                        <ol class="small">
+                                            <li>Remove allergen if known</li>
+                                            <li>Use EpiPen if available</li>
+                                            <li>Call 911 for severe reactions</li>
+                                            <li>Keep person calm and upright</li>
+                                        </ol>
+                                    {% elif category == "Choking" %}
+                                        <ol class="small">
+                                            <li>Encourage coughing if possible</li>
+                                            <li>Perform Heimlich maneuver</li>
+                                            <li>Call 911 if unconscious</li>
+                                            <li>Continue until object expelled</li>
+                                        </ol>
+                                    {% elif category == "Burns" %}
+                                        <ol class="small">
+                                            <li>Cool with running water</li>
+                                            <li>Remove from heat source</li>
+                                            <li>Cover with clean cloth</li>
+                                            <li>Seek medical attention</li>
+                                        </ol>
+                                    {% elif category == "Cuts and Wounds" %}
+                                        <ol class="small">
+                                            <li>Apply direct pressure</li>
+                                            <li>Elevate if possible</li>
+                                            <li>Clean and bandage</li>
+                                            <li>Monitor for infection</li>
+                                        </ol>
+                                    {% elif category == "Breathing Problems" %}
+                                        <ol class="small">
+                                            <li>Keep person calm</li>
+                                            <li>Loosen tight clothing</li>
+                                            <li>Use inhaler if available</li>
+                                            <li>Call 911 if severe</li>
+                                        </ol>
+                                    {% elif category == "Fever" %}
+                                        <ol class="small">
+                                            <li>Monitor temperature</li>
+                                            <li>Give fluids</li>
+                                            <li>Cool with damp cloth</li>
+                                            <li>Seek help if very high</li>
+                                        </ol>
+                                    {% elif category == "Seizures" %}
+                                        <ol class="small">
+                                            <li>Clear area of hazards</li>
+                                            <li>Time the seizure</li>
+                                            <li>Place in recovery position</li>
+                                            <li>Call 911 if over 5 minutes</li>
+                                        </ol>
+                                    {% elif category == "Heart Problems" %}
+                                        <ol class="small">
+                                            <li>Call 911 immediately</li>
+                                            <li>Give aspirin if conscious</li>
+                                            <li>Prepare for CPR</li>
+                                            <li>Use AED if available</li>
+                                        </ol>
+                                    {% else %}
+                                        <p class="small text-muted">Use the emergency assessment tool for detailed guidance.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-phone me-2"></i>When to Call 911</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Person is unconscious or unresponsive</li>
+                    <li>Severe difficulty breathing</li>
+                    <li>Chest pain or heart attack symptoms</li>
+                    <li>Severe bleeding that won't stop</li>
+                    <li>Signs of stroke (FAST test)</li>
+                    <li>Severe allergic reaction</li>
+                    <li>Poisoning or overdose</li>
+                    <li>Severe burns</li>
+                    <li>Suspected spinal injury</li>
+                    <li>Any life-threatening emergency</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>General Safety Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Stay calm and assess the situation</li>
+                    <li>Ensure your own safety first</li>
+                    <li>Don't move injured person unless necessary</li>
+                    <li>Apply universal precautions (gloves, etc.)</li>
+                    <li>Monitor breathing and consciousness</li>
+                    <li>Provide comfort and reassurance</li>
+                    <li>Document what happened</li>
+                    <li>Follow up with medical professionals</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{{ url_for('first_aid.index') }}" class="btn btn-emergency btn-lg">
+        <i class="fas fa-arrow-left me-2"></i>Back to Emergency Assistant
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-envelope me-2"></i>Messages</h2>
+            <div>
+                <a href="{{ url_for('send_message') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>New Message
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Received Messages -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-inbox me-2"></i>Received Messages
+                    <span class="badge bg-primary ms-2">{{ received_messages|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if received_messages %}
+                    <div class="list-group list-group-flush">
+                        {% for message in received_messages %}
+                            <div class="list-group-item {% if not message.is_read %}border-start border-primary border-3{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            {% if not message.is_read %}
+                                                <i class="fas fa-circle text-primary me-1"></i>
+                                            {% endif %}
+                                            {{ message.subject }}
+                                        </h6>
+                                        <p class="text-muted mb-1">
+                                            <small>
+                                                <i class="fas fa-user me-1"></i>
+                                                {% if message.sender_type == 'parent' %}
+                                                    Parent
+                                                {% elif message.sender_type == 'teacher' %}
+                                                    Teacher
+                                                {% else %}
+                                                    Doctor
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                        <p class="text-muted mb-1">
+                                            <small>
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ message.sent_date.strftime('%B %d, %Y at %I:%M %p') }}
+                                            </small>
+                                        </p>
+                                        {% if message.student %}
+                                            <p class="text-muted mb-1">
+                                                <small>
+                                                    <i class="fas fa-child me-1"></i>
+                                                    Regarding: {{ message.student.name }}
+                                                </small>
+                                            </p>
+                                        {% endif %}
+                                        <p class="mb-0 text-truncate">{{ message.message[:100] }}{% if message.message|length > 100 %}...{% endif %}</p>
+                                    </div>
+                                    <div class="ms-3">
+                                        {% if not message.is_read %}
+                                            <span class="badge bg-primary">New</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5>No Messages</h5>
+                        <p class="text-muted">You haven't received any messages yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sent Messages -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-paper-plane me-2"></i>Sent Messages
+                    <span class="badge bg-secondary ms-2">{{ sent_messages|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if sent_messages %}
+                    <div class="list-group list-group-flush">
+                        {% for message in sent_messages %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ message.subject }}</h6>
+                                        <p class="text-muted mb-1">
+                                            <small>
+                                                <i class="fas fa-user me-1"></i>
+                                                To: 
+                                                {% if message.recipient_type == 'parent' %}
+                                                    Parent
+                                                {% elif message.recipient_type == 'teacher' %}
+                                                    Teacher
+                                                {% else %}
+                                                    Doctor
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                        <p class="text-muted mb-1">
+                                            <small>
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ message.sent_date.strftime('%B %d, %Y at %I:%M %p') }}
+                                            </small>
+                                        </p>
+                                        {% if message.student %}
+                                            <p class="text-muted mb-1">
+                                                <small>
+                                                    <i class="fas fa-child me-1"></i>
+                                                    Regarding: {{ message.student.name }}
+                                                </small>
+                                            </p>
+                                        {% endif %}
+                                        <p class="mb-0 text-truncate">{{ message.message[:100] }}{% if message.message|length > 100 %}...{% endif %}</p>
+                                    </div>
+                                    <div class="ms-3">
+                                        {% if message.is_read %}
+                                            <span class="badge bg-success">Read</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Unread</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-paper-plane fa-3x text-muted mb-3"></i>
+                        <h5>No Sent Messages</h5>
+                        <p class="text-muted">You haven't sent any messages yet.</p>
+                        <a href="{{ url_for('send_message') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Send Your First Message
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Statistics -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Message Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ received_messages|length }}</h3>
+                            <p class="text-muted">Received</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-secondary">{{ sent_messages|length }}</h3>
+                            <p class="text-muted">Sent</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ received_messages|selectattr('is_read', 'equalto', true)|list|length }}</h3>
+                            <p class="text-muted">Read</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-warning">{{ received_messages|selectattr('is_read', 'equalto', false)|list|length }}</h3>
+                            <p class="text-muted">Unread</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %} 

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Add Emergency Contact - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Add Emergency Contact</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5><i class="fas fa-info-circle me-2"></i>Student Information</h5>
+                        <p><strong>Name:</strong> {{ student.name }}</p>
+                        <p><strong>Age:</strong> {{ student.age }} years old</p>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Contact Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="relationship" class="form-label">Relationship *</label>
+                                <select class="form-select" id="relationship" name="relationship" required>
+                                    <option value="">Select relationship</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Grandparent">Grandparent</option>
+                                    <option value="Aunt">Aunt</option>
+                                    <option value="Uncle">Uncle</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Family Friend">Family Friend</option>
+                                    <option value="Neighbor">Neighbor</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       placeholder="555-123-4567" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="contact@email.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_primary" name="is_primary">
+                                    <label class="form-check-label" for="is_primary">
+                                        <i class="fas fa-star me-1 text-primary"></i>Primary Contact
+                                    </label>
+                                </div>
+                                <small class="text-muted">Primary contacts are called first in emergencies</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="can_pickup" name="can_pickup" checked>
+                                    <label class="form-check-label" for="can_pickup">
+                                        <i class="fas fa-car me-1 text-success"></i>Can Pickup Child
+                                    </label>
+                                </div>
+                                <small class="text-muted">Authorized to pick up child from school</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="medical_authority" name="medical_authority">
+                                    <label class="form-check-label" for="medical_authority">
+                                        <i class="fas fa-user-md me-1 text-warning"></i>Medical Authority
+                                    </label>
+                                </div>
+                                <small class="text-muted">Can make medical decisions in emergencies</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('emergency_contacts', student_id=student.id) }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>Back to Contacts
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Add Contact
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Emergency Contact Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-star me-2 text-primary"></i>Primary Contacts</h6>
+                        <ul class="text-muted">
+                            <li>Should be available 24/7</li>
+                            <li>Must be able to make medical decisions</li>
+                            <li>Should live within reasonable distance</li>
+                            <li>Must have reliable transportation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-md me-2 text-warning"></i>Medical Authority</h6>
+                        <ul class="text-muted">
+                            <li>Can make medical decisions in emergencies</li>
+                            <li>Should be familiar with child's medical history</li>
+                            <li>Must be reachable during school hours</li>
+                            <li>Should have access to medical information</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Contacts - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-phone me-2"></i>Emergency Contacts - {{ student.name }}</h2>
+            <div>
+                {% if get_user_type() == 'parent' %}
+                    <a href="{{ url_for('add_emergency_contact', student_id=student.id) }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Add Contact
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Student Information</h5>
+                <p><strong>Name:</strong> {{ student.name }}</p>
+                <p><strong>Age:</strong> {{ student.age }} years old</p>
+                <p><strong>Teacher:</strong> {{ student.teacher.name }} ({{ student.teacher.subject }})</p>
+                <p><strong>Doctor:</strong> {{ student.doctor.name }} ({{ student.doctor.specialization }})</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-shield-alt me-2"></i>Emergency Summary</h5>
+                <p><strong>Total Contacts:</strong> {{ contacts|length }}</p>
+                {% set primary_contacts = contacts|selectattr('is_primary', 'equalto', true)|list %}
+                <p><strong>Primary Contacts:</strong> {{ primary_contacts|length }}</p>
+                {% set pickup_contacts = contacts|selectattr('can_pickup', 'equalto', true)|list %}
+                <p><strong>Can Pickup:</strong> {{ pickup_contacts|length }}</p>
+                {% set medical_contacts = contacts|selectattr('medical_authority', 'equalto', true)|list %}
+                <p><strong>Medical Authority:</strong> {{ medical_contacts|length }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if contacts %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-address-book me-2"></i>Emergency Contacts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for contact in contacts %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card {% if contact.is_primary %}border-primary{% endif %}">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="card-title mb-0">{{ contact.name }}</h6>
+                                            {% if contact.is_primary %}
+                                                <span class="badge bg-primary">Primary</span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-user me-1"></i>{{ contact.relationship }}
+                                        </p>
+                                        
+                                        <p class="mb-2">
+                                            <i class="fas fa-phone me-1"></i>
+                                            <a href="tel:{{ contact.phone }}" class="text-decoration-none">{{ contact.phone }}</a>
+                                        </p>
+                                        
+                                        {% if contact.email %}
+                                            <p class="mb-3">
+                                                <i class="fas fa-envelope me-1"></i>
+                                                <a href="mailto:{{ contact.email }}" class="text-decoration-none">{{ contact.email }}</a>
+                                            </p>
+                                        {% endif %}
+                                        
+                                        <div class="row">
+                                            <div class="col-6">
+                                                {% if contact.can_pickup %}
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Can Pickup
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">
+                                                        <i class="fas fa-times me-1"></i>No Pickup
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-6">
+                                                {% if contact.medical_authority %}
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-user-md me-1"></i>Medical Authority
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-phone fa-4x text-muted mb-3"></i>
+                    <h4>No Emergency Contacts</h4>
+                    <p class="text-muted">No emergency contacts have been added for {{ student.name }} yet.</p>
+                    {% if get_user_type() == 'parent' %}
+                        <a href="{{ url_for('add_emergency_contact', student_id=student.id) }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Contact
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Emergency Contact Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-star me-2 text-primary"></i>Primary Contacts</h6>
+                        <ul class="text-muted">
+                            <li>Should be available 24/7</li>
+                            <li>Must be able to make medical decisions</li>
+                            <li>Should live within reasonable distance</li>
+                            <li>Must have reliable transportation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-md me-2 text-warning"></i>Medical Authority</h6>
+                        <ul class="text-muted">
+                            <li>Can make medical decisions in emergencies</li>
+                            <li>Should be familiar with child's medical history</li>
+                            <li>Must be reachable during school hours</li>
+                            <li>Should have access to medical information</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Health Records - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-heartbeat me-2"></i>Health Records - {{ student.name }}</h2>
+            <div>
+                <a href="{{ url_for('add_health_record', student_id=student.id) }}" class="btn btn-primary me-2">
+                    <i class="fas fa-plus me-1"></i>Add Record
+                </a>
+                <a href="{{ url_for('upload_health_report', student_id=student.id) }}" class="btn btn-success">
+                    <i class="fas fa-upload me-1"></i>Upload Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Student Information</h5>
+                <p><strong>Name:</strong> {{ student.name }}</p>
+                <p><strong>Age:</strong> {{ student.age }} years old</p>
+                <p><strong>Teacher:</strong> {{ student.teacher.name }} ({{ student.teacher.subject }})</p>
+                <p><strong>Doctor:</strong> {{ student.doctor.name }} ({{ student.doctor.specialization }})</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-chart-bar me-2"></i>Health Summary</h5>
+                <p><strong>Total Records:</strong> {{ records|length }}</p>
+                {% if records %}
+                    <p><strong>Latest Record:</strong> {{ records[0].record_date.strftime('%B %d, %Y') }}</p>
+                    <p><strong>Record Types:</strong> 
+                        {% set types = records|map(attribute='record_type')|list|unique %}
+                        {{ types|join(', ') }}
+                    </p>
+                {% else %}
+                    <p class="text-muted">No health records yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if records %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Health Records History</h5>
+                </div>
+                <div class="card-body">
+                    {% for record in records %}
+                        <div class="card mb-3 {% if record.record_type == 'upload' %}border-success{% elif record.record_type == 'manual' %}border-primary{% endif %}">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge {% if record.record_type == 'upload' %}bg-success{% elif record.record_type == 'manual' %}bg-primary{% else %}bg-info{% endif %} me-2">
+                                        {{ record.record_type|title }}
+                                    </span>
+                                    <strong>{{ record.record_date.strftime('%B %d, %Y at %I:%M %p') }}</strong>
+                                </div>
+                                <small class="text-muted">Added by {{ record.created_by|title }}</small>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% if record.height or record.weight %}
+                                        <div class="col-md-6">
+                                            <h6><i class="fas fa-ruler me-1"></i>Physical Measurements</h6>
+                                            {% if record.height %}<p><strong>Height:</strong> {{ record.height }} cm</p>{% endif %}
+                                            {% if record.weight %}<p><strong>Weight:</strong> {{ record.weight }} kg</p>{% endif %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if record.blood_pressure or record.heart_rate or record.temperature %}
+                                        <div class="col-md-6">
+                                            <h6><i class="fas fa-heartbeat me-1"></i>Vital Signs</h6>
+                                            {% if record.blood_pressure %}<p><strong>Blood Pressure:</strong> {{ record.blood_pressure }}</p>{% endif %}
+                                            {% if record.heart_rate %}<p><strong>Heart Rate:</strong> {{ record.heart_rate }} bpm</p>{% endif %}
+                                            {% if record.temperature %}<p><strong>Temperature:</strong> {{ record.temperature }}°C</p>{% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if record.allergies or record.medications %}
+                                    <div class="row mt-3">
+                                        {% if record.allergies %}
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-exclamation-triangle me-1 text-warning"></i>Allergies</h6>
+                                                <p>{{ record.allergies }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if record.medications %}
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-pills me-1 text-info"></i>Medications</h6>
+                                                <p>{{ record.medications }}</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if record.symptoms or record.diagnosis %}
+                                    <div class="row mt-3">
+                                        {% if record.symptoms %}
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-thermometer-half me-1 text-danger"></i>Symptoms</h6>
+                                                <p>{{ record.symptoms }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if record.diagnosis %}
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-stethoscope me-1 text-success"></i>Diagnosis</h6>
+                                                <p>{{ record.diagnosis }}</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if record.treatment_plan %}
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <h6><i class="fas fa-clipboard-list me-1 text-primary"></i>Treatment Plan</h6>
+                                            <p>{{ record.treatment_plan }}</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if record.notes %}
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <h6><i class="fas fa-sticky-note me-1"></i>Notes</h6>
+                                            <p>{{ record.notes }}</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if record.record_type == 'upload' and record.analyzed_data %}
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <h6><i class="fas fa-brain me-1 text-success"></i>Analyzed Data</h6>
+                                            <div class="alert alert-success">
+                                                <small>
+                                                    <strong>Extracted Information:</strong><br>
+                                                    {% for key, value in record.analyzed_data.items() %}
+                                                        <strong>{{ key|title }}:</strong> {{ value }}<br>
+                                                    {% endfor %}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-heartbeat fa-4x text-muted mb-3"></i>
+                    <h4>No Health Records</h4>
+                    <p class="text-muted">No health records have been added for {{ student.name }} yet.</p>
+                    <div class="mt-3">
+                        <a href="{{ url_for('add_health_record', student_id=student.id) }}" class="btn btn-primary me-2">
+                            <i class="fas fa-plus me-1"></i>Add First Record
+                        </a>
+                        <a href="{{ url_for('upload_health_report', student_id=student.id) }}" class="btn btn-success">
+                            <i class="fas fa-upload me-1"></i>Upload Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %} 

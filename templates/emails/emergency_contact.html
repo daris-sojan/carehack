@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emergency Contact Update</title>
+</head>
+<body>
+    <h2>Emergency Contact Update for {{ student.name }}</h2>
+    <p>
+        A new emergency contact has been added:
+    </p>
+    <ul>
+        <li>Name: {{ contact.name }}</li>
+        <li>Relationship: {{ contact.relationship }}</li>
+        <li>Phone: {{ contact.phone }}</li>
+        {% if contact.email %}
+        <li>Email: {{ contact.email }}</li>
+        {% endif %}
+        {% if contact.is_primary %}
+        <li>This is a primary contact</li>
+        {% endif %}
+    </ul>
+</body>
+</html>

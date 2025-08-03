@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Vaccinations - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-syringe me-2"></i>Vaccinations - {{ student.name }}</h2>
+            <div>
+                {% if get_user_type() in ['parent', 'doctor'] %}
+                    <a href="{{ url_for('add_vaccination', student_id=student.id) }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Add Vaccination
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Student Information</h5>
+                <p><strong>Name:</strong> {{ student.name }}</p>
+                <p><strong>Age:</strong> {{ student.age }} years old</p>
+                <p><strong>Teacher:</strong> {{ student.teacher.name }} ({{ student.teacher.subject }})</p>
+                <p><strong>Doctor:</strong> {{ student.doctor.name }} ({{ student.doctor.specialization }})</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-chart-bar me-2"></i>Vaccination Summary</h5>
+                <p><strong>Total Vaccinations:</strong> {{ vaccinations|length }}</p>
+                {% set completed_vaccines = vaccinations|selectattr('is_completed', 'equalto', true)|list %}
+                <p><strong>Completed:</strong> {{ completed_vaccines|length }}</p>
+                {% set upcoming_vaccines = vaccinations|selectattr('next_due_date', 'ne', none)|selectattr('next_due_date', 'gt', today)|list %}
+                <p><strong>Upcoming:</strong> {{ upcoming_vaccines|length }}</p>
+                {% set overdue_vaccines = vaccinations|selectattr('next_due_date', 'ne', none)|selectattr('next_due_date', 'lt', today)|list %}
+                <p><strong>Overdue:</strong> {{ overdue_vaccines|length }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if vaccinations %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Vaccination Records</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Date Given</th>
+                                    <th>Next Due</th>
+                                    <th>Status</th>
+                                    <th>Batch Number</th>
+                                    <th>Administered By</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vaccination in vaccinations %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ vaccination.vaccine_name }}</strong>
+                                        </td>
+                                        <td>
+                                            {{ vaccination.date_given.strftime('%B %d, %Y') }}
+                                        </td>
+                                        <td>
+                                            {% if vaccination.next_due_date %}
+                                                {% if vaccination.next_due_date < today %}
+                                                    <span class="text-danger">
+                                                        {{ vaccination.next_due_date.strftime('%B %d, %Y') }}
+                                                        <i class="fas fa-exclamation-triangle ms-1"></i>
+                                                    </span>
+                                                {% elif vaccination.next_due_date < (today + timedelta(days=30)) %}
+                                                    <span class="text-warning">
+                                                        {{ vaccination.next_due_date.strftime('%B %d, %Y') }}
+                                                        <i class="fas fa-clock ms-1"></i>
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-success">
+                                                        {{ vaccination.next_due_date.strftime('%B %d, %Y') }}
+                                                    </span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">Not required</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if vaccination.is_completed %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>Completed
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock me-1"></i>Pending
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if vaccination.batch_number %}
+                                                <code>{{ vaccination.batch_number }}</code>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if vaccination.administered_by %}
+                                                {{ vaccination.administered_by }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if vaccination.notes %}
+                                                <small class="text-muted">{{ vaccination.notes }}</small>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vaccination Timeline -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Vaccination Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for vaccination in vaccinations|sort(attribute='date_given') %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker {% if vaccination.is_completed %}bg-success{% else %}bg-warning{% endif %}">
+                                    <i class="fas {% if vaccination.is_completed %}fa-check{% else %}fa-clock{% endif %}"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">{{ vaccination.vaccine_name }}</h6>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ vaccination.date_given.strftime('%B %d, %Y') }}
+                                    </p>
+                                    {% if vaccination.administered_by %}
+                                        <p class="text-muted mb-1">
+                                            <i class="fas fa-user-md me-1"></i>
+                                            {{ vaccination.administered_by }}
+                                        </p>
+                                    {% endif %}
+                                    {% if vaccination.notes %}
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-sticky-note me-1"></i>
+                                            {{ vaccination.notes }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-syringe fa-4x text-muted mb-3"></i>
+                    <h4>No Vaccination Records</h4>
+                    <p class="text-muted">No vaccination records have been added for {{ student.name }} yet.</p>
+                    {% if get_user_type() in ['parent', 'doctor'] %}
+                        <a href="{{ url_for('add_vaccination', student_id=student.id) }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add First Vaccination
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+</style>
+{% endblock %} 

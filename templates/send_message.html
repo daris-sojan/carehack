@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Send Message{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Send New Message</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="recipient_type" class="form-label">Recipient Type *</label>
+                                <select class="form-select" id="recipient_type" name="recipient_type" required>
+                                    <option value="">Select recipient type</option>
+                                    {% if get_user_type() == 'parent' %}
+                                        <option value="teacher">Teacher</option>
+                                        <option value="doctor">Doctor</option>
+                                    {% elif get_user_type() == 'teacher' %}
+                                        <option value="parent">Parent</option>
+                                        <option value="doctor">Doctor</option>
+                                    {% elif get_user_type() == 'doctor' %}
+                                        <option value="parent">Parent</option>
+                                        <option value="teacher">Teacher</option>
+                                    {% endif %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="recipient_id" class="form-label">Recipient *</label>
+                                <select class="form-select" id="recipient_id" name="recipient_id" required>
+                                    <option value="">Select recipient first</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="student_id" class="form-label">Regarding Student (Optional)</label>
+                                <select class="form-select" id="student_id" name="student_id">
+                                    <option value="">Select student (optional)</option>
+                                    {% if get_user_type() == 'parent' %}
+                                        {% for child in current_user.user_obj.children %}
+                                            <option value="{{ child.id }}">{{ child.name }}</option>
+                                        {% endfor %}
+                                    {% elif get_user_type() == 'teacher' %}
+                                        {% for student in current_user.user_obj.students %}
+                                            <option value="{{ student.id }}">{{ student.name }}</option>
+                                        {% endfor %}
+                                    {% elif get_user_type() == 'doctor' %}
+                                        {% for patient in current_user.user_obj.patients %}
+                                            <option value="{{ patient.id }}">{{ patient.name }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="subject" class="form-label">Subject *</label>
+                                <input type="text" class="form-control" id="subject" name="subject" 
+                                       placeholder="Enter message subject" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message *</label>
+                        <textarea class="form-control" id="message" name="message" rows="6" 
+                                  placeholder="Type your message here..." required></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('messages') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>Back to Messages
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-1"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Message Templates -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Quick Message Templates</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-heartbeat me-2 text-primary"></i>Health Related</h6>
+                        <div class="list-group">
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Health Update" 
+                                    data-message="I wanted to update you on the recent health checkup for {{ current_user.user_obj.name if get_user_type() == 'parent' else 'the student' }}. Everything looks good, but I wanted to share some observations.">
+                                Health Update
+                            </button>
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Medication Question" 
+                                    data-message="I have a question about the prescribed medication. Could you please provide more information about dosage and potential side effects?">
+                                Medication Question
+                            </button>
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Allergy Alert" 
+                                    data-message="Important allergy information to share. Please update the records accordingly.">
+                                Allergy Alert
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-calendar me-2 text-success"></i>Appointment Related</h6>
+                        <div class="list-group">
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Appointment Reminder" 
+                                    data-message="This is a reminder about the upcoming appointment. Please confirm if the time still works for you.">
+                                Appointment Reminder
+                            </button>
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Schedule Change" 
+                                    data-message="I need to request a schedule change for our upcoming meeting. Please let me know what alternative times are available.">
+                                Schedule Change
+                            </button>
+                            <button class="list-group-item list-group-item-action template-btn" 
+                                    data-subject="Emergency Contact Update" 
+                                    data-message="Please update the emergency contact information. I've made some changes to the contact details.">
+                                Emergency Contact Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Recipient filtering based on type
+document.getElementById('recipient_type').addEventListener('change', function() {
+    const recipientType = this.value;
+    const recipientSelect = document.getElementById('recipient_id');
+    const recipientsData = JSON.parse('{{ recipients|tojson|safe }}');
+    
+    // Clear current options
+    recipientSelect.innerHTML = '<option value="">Select recipient</option>';
+    
+    if (recipientType) {
+        // Filter recipients by type
+        const filteredRecipients = recipientsData.filter(r => r.type === recipientType);
+        
+        filteredRecipients.forEach(recipient => {
+            const option = document.createElement('option');
+            option.value = recipient.id;
+            option.textContent = recipient.name;
+            recipientSelect.appendChild(option);
+        });
+    }
+});
+
+// Template button functionality
+document.querySelectorAll('.template-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const subject = this.getAttribute('data-subject');
+        const message = this.getAttribute('data-message');
+        
+        document.getElementById('subject').value = subject;
+        document.getElementById('message').value = message;
+        
+        // Scroll to the form
+        document.querySelector('form').scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+// Character counter for message
+document.getElementById('message').addEventListener('input', function() {
+    const maxLength = 1000;
+    const currentLength = this.value.length;
+    const remaining = maxLength - currentLength;
+    
+    // Update character count (you can add a span to show this)
+    if (currentLength > maxLength * 0.9) {
+        this.style.borderColor = remaining < 0 ? '#dc3545' : '#ffc107';
+    } else {
+        this.style.borderColor = '#ced4da';
+    }
+});
+</script>
+{% endblock %} 

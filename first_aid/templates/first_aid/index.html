@@ -1,0 +1,180 @@
+{% extends "first_aid/base.html" %}
+
+{% block title %}First Aid Assistant - CareHack{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Emergency Action Panel -->
+    <div class="col-md-8">
+        <div class="card emergency-card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Emergency Situation</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong><i class="fas fa-info-circle me-2"></i>Important:</strong>
+                    If this is a life-threatening emergency, call 911 immediately. This tool provides guidance but does not replace professional medical care.
+                </div>
+
+                <!-- Debug info (remove in production) -->
+                <div class="alert alert-secondary small mb-3">
+                    <strong>Debug:</strong> Students count: {{ students|length }}
+                    {% if students %}
+                        <br>Students:
+                        {% for student in students %}
+                            {{ student.name }}{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                {% if students %}
+                <div class="mb-4">
+                    <label for="studentSelect" class="form-label"><strong>Select Student:</strong></label>
+                    <select class="form-select" id="studentSelect" required>
+                        <option value="">Choose a student...</option>
+                        {% for student in students %}
+                        <option value="{{ student.id }}">{{ student.name }} ({{ student.age }} years old)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn btn-emergency btn-lg pulse" id="startEmergencyBtn" disabled>
+                        <i class="fas fa-first-aid me-2"></i>Start Emergency Assessment
+                    </button>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No students found. Please ensure you have students assigned to access the first aid assistant.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-book-medical fa-3x text-primary mb-3"></i>
+                        <h5>Quick Reference</h5>
+                        <p class="text-muted">Common emergency procedures and guidelines</p>
+                        <a href="{{ url_for('first_aid.quick_reference') }}" class="btn btn-outline-primary">
+                            View Guide
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone fa-3x text-danger mb-3"></i>
+                        <h5>Emergency Contacts</h5>
+                        <p class="text-muted">Important phone numbers for emergencies</p>
+                        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#emergencyContactsModal">
+                            View Contacts
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Panel -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>How It Works</h5>
+            </div>
+            <div class="card-body">
+                <div class="step mb-3">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary rounded-circle me-3">1</span>
+                        <span>Select the student who needs help</span>
+                    </div>
+                </div>
+                <div class="step mb-3">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary rounded-circle me-3">2</span>
+                        <span>Describe the emergency situation</span>
+                    </div>
+                </div>
+                <div class="step mb-3">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary rounded-circle me-3">3</span>
+                        <span>Get personalized first aid instructions</span>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary rounded-circle me-3">4</span>
+                        <span>Follow the step-by-step guidance</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Safety Features</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Considers medical history & allergies
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Age-appropriate instructions
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Video demonstrations included
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Emergency contact integration
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if elements exist before adding event listeners
+    const studentSelect = document.getElementById('studentSelect');
+    const startBtn = document.getElementById('startEmergencyBtn');
+
+    // Only add event listeners if elements exist (i.e., if there are students)
+    if (studentSelect && startBtn) {
+        console.log('First Aid: Student selection elements found, adding event listeners');
+
+        // Enable/disable start button based on student selection
+        studentSelect.addEventListener('change', function() {
+            startBtn.disabled = !this.value;
+            if (this.value) {
+                startBtn.classList.add('pulse');
+            } else {
+                startBtn.classList.remove('pulse');
+            }
+        });
+
+        // Handle emergency start
+        startBtn.addEventListener('click', function() {
+            const studentId = studentSelect.value;
+            if (studentId) {
+                window.location.href = `/first-aid/emergency/${studentId}`;
+            }
+        });
+    } else {
+        console.log('First Aid: No student selection elements found (no students available)');
+    }
+});
+</script>
+{% endblock %}
